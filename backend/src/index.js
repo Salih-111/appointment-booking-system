@@ -1,18 +1,14 @@
-import sequelize from "./config/database.js";
-
+import sequelize from "./config/database.js"
 
 async function main() {
-
-  try{
-
+  try {
     // connect to mysql
-    await sequelize.authenticate();
-    console.log("DataBase Connected");
-
+    await sequelize.authenticate()
+    console.log("DataBase Connected")
   } catch (error) {
-    console.log("Error : ", error.message);
+    console.log("Error : ", error.message)
   } finally {
-    await sequelize.close();
+    await sequelize.close()
   }
 }
 
