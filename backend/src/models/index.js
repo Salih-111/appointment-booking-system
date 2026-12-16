@@ -23,7 +23,7 @@ Appointment.belongsTo(Customer, {
 // Staff and Appointment RelationShip
 Staff.hasMany(Appointment, {
   foreignKey : {
-    name : "staffID",
+    name : "staffId",
     allowNull : false
   },
   onDelete : "RESTRICT"
