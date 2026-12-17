@@ -1,4 +1,4 @@
-import { Customer } from "../models/index.js"
+import { Customer, Staff } from "../models/index.js"
 import { Op } from "sequelize"
 
 const resolvers = {
@@ -32,9 +32,39 @@ const resolvers = {
       return customers
     },
 
+    staffMembers: async (parent, args) => {
+      if (!args.search) {
+        return await Staff.findAll()
+      }
+
+      const staffMembers = await Staff.findAll({
+        where: {
+          [Op.or]: [
+            {
+              name: {
+                [Op.like]: `%${args.search}%`,
+              },
+            },
+            {
+              email: {
+                [Op.like]: `%${args.search}%`,
+              },
+            },
+          ],
+        },
+      })
+
+      return staffMembers
+    },
+
     customer: async (parent, args) => {
       const customer = await Customer.findByPk(args.id)
       return customer
+    },
+
+    staff: async (parent, args) => {
+      const staff = await Staff.findByPk(args.id)
+      return staff
     },
   },
 
@@ -66,11 +96,39 @@ const resolvers = {
         return deleted > 0
       } catch (error) {
         if (error.name === "SequelizeForeignKeyConstraintError") {
-          throw new Error(
-            "Cannot delete customer with existing appointments"
-          )
+          throw new Error("Cannot delete customer with existing appointments")
         }
+        throw error
+      }
+    },
 
+    createStaff: async (parent, args) => {
+      const staff = await Staff.create(args.input)
+      return staff
+    },
+
+    updateStaff: async (parent, args) => {
+      const staff = await Staff.findByPk(args.id)
+      if (!staff) {
+        throw new Error("Staff Not Found")
+      }
+      await staff.update(args.input)
+      return staff
+    },
+
+    deleteStaff: async (parent, args) => {
+      try {
+        const deleted = await Staff.destroy({
+          where: {
+            id: args.id,
+          },
+        })
+
+        return deleted > 0
+      } catch (error) {
+        if (error.name === "SequelizeForeignKeyConstraintError") {
+          throw new Error("Cannot delete Staff with existing appointments")
+        }
         throw error
       }
     },
