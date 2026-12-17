@@ -22,7 +22,7 @@ const typeDefs = `
     address: String
   }
 
-   type Staff {
+  type Staff {
     id: ID!
     name: String!
     email: String!
@@ -64,36 +64,46 @@ const typeDefs = `
     staff : Staff!
     }
 
-    input CreateAppointmentInput {
-      title : String!
-      description : String
-      date : String!
-      time : String!
-      status : AppointmentStatus! = Pending
-      customerId : ID!
-      staffId : ID!
-    }
+  input CreateAppointmentInput {
+    title : String!
+    description : String
+    date : String!
+    time : String!
+    status : AppointmentStatus! = Pending
+    customerId : ID!
+    staffId : ID!
+  }
 
-    input UpdateAppointmentInput {
-      title : String
-      description : String
-      date : String
-      time : String
-      status : AppointmentStatus
-      customerId : ID
-      staffId : ID
-    }
+  input UpdateAppointmentInput {
+    title : String
+    description : String
+    date : String
+    time : String
+    status : AppointmentStatus
+    customerId : ID
+    staffId : ID
+  }
+
+
+  type Dashboard {
+    totalCustomers : Int!
+    totalStaff : Int!
+    pendingAppointments : Int!
+    completedAppointments : Int!
+    upcomingAppointments : [Appointment!]!
+  }
 
 
 
   type Query {
-  hello : String!
-  customer(id : ID!) : Customer
-  customers(search: String): [Customer!]!
-  staff(id : ID!) : Staff 
-  staffMembers(search : String) : [Staff!]!
-  appointment(id : ID!) : Appointment
-  appointments(search : String, status : AppointmentStatus, date : String) : [Appointment!]!
+    hello : String!
+    customer(id : ID!) : Customer
+    customers(search: String): [Customer!]!
+    staff(id : ID!) : Staff 
+    staffMembers(search : String) : [Staff!]!
+    appointment(id : ID!) : Appointment
+    appointments(search : String, status : AppointmentStatus, date : String) : [Appointment!]!
+    dashboard : Dashboard!
 
   }
 

@@ -106,6 +106,72 @@ const resolvers = {
       })
       return appointment
     },
+
+    dashboard: async () => {
+      // assuming appointments use Indian Standard Time
+      const now = new Date()
+      const today = now.toLocaleDateString("sv-SE", {
+        timeZone: "Asia/Kolkata",
+      })
+      const currentTime = now.toLocaleTimeString("en-GB", {
+        timeZone: "Asia/Kolkata",
+        hourCycle: "h23",
+      })
+
+      const results = await Promise.all([
+        Customer.count(),
+        Staff.count(),
+        Appointment.count({
+          where: {
+            status: "Pending",
+          },
+        }),
+        Appointment.count({
+          where: {
+            status: "Completed",
+          },
+        }),
+        Appointment.findAll({
+          include: [Customer, Staff],
+          order: [
+            ["date", "ASC"],
+            ["time", "ASC"],
+          ],
+          where: {
+            status: {
+              [Op.in]: ["Pending", "Confirmed"],
+            },
+            [Op.or]: [
+              {
+                date: {
+                  [Op.gt]: today,
+                },
+              },
+              {
+                date: today,
+                time: {
+                  [Op.gte]: currentTime,
+                },
+              },
+            ],
+          },
+        }),
+      ])
+
+      const totalCustomers = results[0]
+      const totalStaff = results[1]
+      const pendingAppointments = results[2]
+      const completedAppointments = results[3]
+      const upcomingAppointments = results[4]
+
+      return {
+        totalCustomers: totalCustomers,
+        totalStaff: totalStaff,
+        pendingAppointments: pendingAppointments,
+        completedAppointments: completedAppointments,
+        upcomingAppointments: upcomingAppointments,
+      }
+    },
   },
 
   Mutation: {
