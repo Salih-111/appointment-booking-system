@@ -1,10 +1,7 @@
 import { useState } from "react"
 import type { FormEvent } from "react"
 import { useMutation } from "@apollo/client/react"
-import {
-  CREATE_CUSTOMER,
-  UPDATE_CUSTOMER,
-} from "../../graphql/mutations/customer"
+import { CREATE_CUSTOMER,UPDATE_CUSTOMER, } from "../../graphql/mutations/customer"
 import { GET_CUSTOMERS } from "../../graphql/queries/customer"
 import type { Customer, CustomerInput } from "../../types/customer"
 import Modal from "../common/Modal"
@@ -23,19 +20,13 @@ const CustomerForm = (props: CustomerFormProps) => {
 
   const isEditing = props.customer !== null
 
-  const [createCustomer, createResult] = useMutation(
-    CREATE_CUSTOMER,
-    {
-      refetchQueries: [GET_CUSTOMERS],
-    }
-  )
+  const [createCustomer, createResult] = useMutation(CREATE_CUSTOMER, {
+    refetchQueries: [GET_CUSTOMERS],
+  })
 
-  const [updateCustomer, updateResult] = useMutation(
-    UPDATE_CUSTOMER,
-    {
-      refetchQueries: [GET_CUSTOMERS],
-    }
-  )
+  const [updateCustomer, updateResult] = useMutation(UPDATE_CUSTOMER, {
+    refetchQueries: [GET_CUSTOMERS],
+  })
 
   const loading = createResult.loading || updateResult.loading
 

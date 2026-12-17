@@ -218,7 +218,7 @@ const Customers = () => {
             <strong className="font-semibold text-slate-900">
               {customerToDelete.name}
             </strong>{" "}
-            ({customerToDelete.email}). This can’t be undone.
+            ({customerToDelete.email}). This can't be undone.
           </p>
 
           {deleteError && (
