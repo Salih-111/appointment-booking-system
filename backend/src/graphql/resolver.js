@@ -1,4 +1,4 @@
-import { Customer, Staff } from "../models/index.js"
+import { Customer, Staff, Appointment } from "../models/index.js"
 import { Op } from "sequelize"
 
 const resolvers = {
@@ -57,6 +57,39 @@ const resolvers = {
       return staffMembers
     },
 
+    appointments: async (parent, args) => {
+      const where = {}
+      if (args.status) {
+        where.status = args.status
+      }
+      if (args.date) {
+        where.date = args.date
+      }
+      if (args.search) {
+        where[Op.or] = [
+          {
+            title: {
+              [Op.like]: `%${args.search}%`,
+            },
+          },
+          {
+            "$Customer.name$": {
+              [Op.like]: `%${args.search}%`,
+            },
+          },
+        ]
+      }
+      const appointments = await Appointment.findAll({
+        where: where,
+        include: [Customer, Staff],
+        order: [
+          ["date", "ASC"],
+          ["time", "ASC"],
+        ],
+      })
+      return appointments
+    },
+
     customer: async (parent, args) => {
       const customer = await Customer.findByPk(args.id)
       return customer
@@ -65,6 +98,13 @@ const resolvers = {
     staff: async (parent, args) => {
       const staff = await Staff.findByPk(args.id)
       return staff
+    },
+
+    appointment: async (parent, args) => {
+      const appointment = await Appointment.findByPk(args.id, {
+        include: [Customer, Staff],
+      })
+      return appointment
     },
   },
 
@@ -131,6 +171,64 @@ const resolvers = {
         }
         throw error
       }
+    },
+
+    createAppointment: async (parent, args) => {
+      const customer = await Customer.findByPk(args.input.customerId)
+      if (!customer) {
+        throw new Error("Customer Not Found")
+      }
+      const staff = await Staff.findByPk(args.input.staffId)
+      if (!staff) {
+        throw new Error("Staff Member Not Found")
+      }
+      const appointment = await Appointment.create(args.input)
+      await appointment.reload({
+        include: [Customer, Staff],
+      })
+      return appointment
+    },
+
+    updateAppointment: async (parent, args) => {
+      const appointment = await Appointment.findByPk(args.id)
+      if (!appointment) {
+        throw new Error("Appointment Not Found")
+      }
+      if (args.input.customerId !== undefined) {
+        const customer = await Customer.findByPk(args.input.customerId)
+        if (!customer) {
+          throw new Error("Customer Not Found")
+        }
+      }
+      if (args.input.staffId !== undefined) {
+        const staff = await Staff.findByPk(args.input.staffId)
+        if (!staff) {
+          throw new Error("Staff Member Not Found")
+        }
+      }
+      await appointment.update(args.input)
+      await appointment.reload({
+        include: [Customer, Staff],
+      })
+      return appointment
+    },
+
+    deleteAppointment: async (parent, args) => {
+      const deleted = await Appointment.destroy({
+        where: {
+          id: args.id,
+        },
+      })
+      return deleted > 0
+    },
+  },
+
+  Appointment: {
+    customer: (parent) => {
+      return parent.Customer
+    },
+    staff: (parent) => {
+      return parent.Staff
     },
   },
 }

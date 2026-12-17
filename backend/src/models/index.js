@@ -31,7 +31,7 @@ Staff.hasMany(Appointment, {
 
 Appointment.belongsTo(Staff, {
   foreignKey : {
-    name : "staffID",
+    name : "staffId",
     allowNull : false
   }
 })
