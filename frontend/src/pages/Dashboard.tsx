@@ -73,9 +73,6 @@ const Dashboard = () => {
               Upcoming appointments
             </h2>
 
-            <p className="mt-1 text-sm text-slate-500">
-              A quick look at your upcoming schedule.
-            </p>
           </div>
 
           <Link
