@@ -10,7 +10,9 @@ import StatusBadge from "../components/common/StatusBadge"
 import { formatDate, formatTime, getInitials } from "../utils/format"
 
 const Dashboard = () => {
-  const result = useQuery<DashboardData>(GET_DASHBOARD)
+  const result = useQuery<DashboardData>(GET_DASHBOARD, {
+    fetchPolicy: "network-only",
+  })
 
   if (result.loading) {
     return <p>Loading dashboard...</p>
@@ -72,7 +74,6 @@ const Dashboard = () => {
             <h2 className="text-lg font-bold text-slate-900">
               Upcoming appointments
             </h2>
-
           </div>
 
           <Link
