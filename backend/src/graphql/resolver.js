@@ -1,10 +1,18 @@
 import { Customer, Staff, Appointment } from "../models/index.js"
 import { Op } from "sequelize"
 
+import authMutations from "./authResolver.js"
+import { requireAuth } from "../middleware/auth.js"
+
 const resolvers = {
   Query: {
     hello: () => {
       return "Appointment Booking API is Running"
+    },
+    me: (parent, args, context) => {
+      const user = requireAuth(context)
+
+      return user
     },
 
     customers: async (parent, args) => {
@@ -175,6 +183,7 @@ const resolvers = {
   },
 
   Mutation: {
+    ...authMutations,
     createCustomer: async (parent, args) => {
       const customer = await Customer.create(args.input)
       return customer

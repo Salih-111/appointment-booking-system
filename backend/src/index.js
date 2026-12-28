@@ -9,7 +9,13 @@ import { expressMiddleware } from "@as-integrations/express5"
 import typeDefs from "./graphql/typeDefs.js"
 import resolvers from "./graphql/resolver.js"
 
+import cookieParser from "cookie-parser"
+import { getCurrentUser } from "./middleware/auth.js"
+
 async function main() {
+  if (!process.env.JWT_SECRET) {
+    throw new Error("JWT_SECRET is missing")
+  }
   try {
     await sequelize.authenticate()
     console.log("Database connected successfully")
@@ -35,10 +41,11 @@ async function main() {
     app.use(
       cors({
         origin: FRONTEND_URL,
+        credentials: true,
       }),
     )
-
     app.use(express.json({ limit: "100kb" }))
+    app.use(cookieParser())
 
     app.get("/", (req, res) => {
       res.status(200).json({
@@ -46,7 +53,20 @@ async function main() {
       })
     })
 
-    app.use("/graphql", expressMiddleware(server))
+    app.use(
+      "/graphql",
+      expressMiddleware(server, {
+        context: async ({ req, res }) => {
+          const user = await getCurrentUser(req)
+
+          return {
+            req: req,
+            res: res,
+            user: user,
+          }
+        },
+      }),
+    )
 
     app.listen(PORT, "0.0.0.0", () => {
       console.log(`Server running on port ${PORT}`)
