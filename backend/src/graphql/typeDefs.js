@@ -121,12 +121,12 @@ const typeDefs = `
     me: User!
     customer(id : ID!) : Customer
     customers(search: String): [Customer!]!
-    staff(id : ID!) : Staff 
+    staff(id : ID!) : Staff
     staffMembers(search : String) : [Staff!]!
     appointment(id : ID!) : Appointment
     appointments(search : String, status : AppointmentStatus, date : String) : [Appointment!]!
     dashboard : Dashboard!
-    
+
 
   }
 
@@ -144,7 +144,7 @@ const typeDefs = `
     createAppointment(input : CreateAppointmentInput!) : Appointment!
     updateAppointment(id : ID!, input : UpdateAppointmentInput!) : Appointment!
     deleteAppointment(id : ID!) : Boolean!
-    
+
 
   }
   `
