@@ -16,6 +16,8 @@ import type {
   CreateAppointmentInput,
   UpdateAppointmentInput,
 } from "../../types/appointmentTypes"
+import { CombinedGraphQLErrors } from "@apollo/client/errors"
+import { bookingRange, durationOptions } from "../../utils/bookingTime"
 import Modal from "../common/Modal"
 
 type AppointmentFormProps = {
@@ -31,6 +33,8 @@ const AppointmentForm = (props: AppointmentFormProps) => {
   const [description, setDescription] = useState(appointment?.description ?? "")
   const [date, setDate] = useState(appointment?.date ?? "")
   const [time, setTime] = useState(appointment?.time ?? "")
+  const [duration, setDuration] = useState(appointment?.duration ?? 30)
+  const range = bookingRange(time, duration)
   const [status, setStatus] = useState<AppointmentStatus>(
     appointment?.status ?? "Pending"
   )
@@ -111,6 +115,11 @@ const AppointmentForm = (props: AppointmentFormProps) => {
       return
     }
 
+    if (!durationOptions.includes(duration) || !range) {
+      setError("Choose a valid start time and duration.")
+      return
+    }
+
     const input: CreateAppointmentInput = {
       customerId: customerId,
       staffId: staffId,
@@ -118,6 +127,7 @@ const AppointmentForm = (props: AppointmentFormProps) => {
       description: description.trim() || null,
       date: date,
       time: time.length === 5 ? `${time}:00` : time,
+      duration,
       status: status,
     }
 
@@ -139,12 +149,27 @@ const AppointmentForm = (props: AppointmentFormProps) => {
 
       props.onClose()
     } catch (error) {
+      const issues = CombinedGraphQLErrors.is(error) ? error.errors : []
+      const conflict = issues.find(issue => issue.extensions?.code === "BOOKING_CONFLICT")
+      if (conflict) {
+        const resource = /^staff/i.test(conflict.message)
+          ? "This staff member"
+          : /^customer/i.test(conflict.message)
+            ? "This customer"
+            : "Someone you selected"
+        setError(resource + " already has a booking during this time. Choose a different time or adjust the duration.")
+        return
+      }
       const message = error instanceof Error ? error.message : ""
 
       if (/customer not found/i.test(message)) {
         setError("This customer is no longer available. Select another customer.")
       } else if (/staff member not found/i.test(message)) {
         setError("This staff member is no longer available. Select another staff member.")
+      } else if (/appointment not found/i.test(message)) {
+        setError("This appointment no longer exists. Close the form and refresh the list.")
+      } else if (issues.some(issue => issue.extensions?.code === "BAD_USER_INPUT")) {
+        setError("Check the date, start time, duration and status before saving.")
       } else {
         setError("Unable to save the appointment. Check the details and try again.")
       }
@@ -161,7 +186,7 @@ const AppointmentForm = (props: AppointmentFormProps) => {
       title={appointment ? "Edit appointment" : "Add appointment"}
       onClose={handleClose}
     >
-      <form onSubmit={handleSubmit} className="space-y-5">
+      <form onSubmit={handleSubmit} onChange={() => setError("")} className="space-y-5">
         {loading && (
           <p role="status" className="text-sm text-slate-500">
             Loading customers and staff...
@@ -263,7 +288,7 @@ const AppointmentForm = (props: AppointmentFormProps) => {
 
               <div className="min-w-0">
                 <label htmlFor="appointment-time" className={labelClass}>
-                  Time <span className="text-red-500">*</span>
+                  Start time (IST) <span className="text-red-500">*</span>
                 </label>
                 <input
                   id="appointment-time"
@@ -277,24 +302,54 @@ const AppointmentForm = (props: AppointmentFormProps) => {
               </div>
             </div>
 
-            <div>
-              <label htmlFor="appointment-status" className={labelClass}>
-                Status <span className="text-red-500">*</span>
-              </label>
-              <select
-                id="appointment-status"
-                value={status}
-                onChange={(event) =>
-                  setStatus(event.target.value as AppointmentStatus)
-                }
-                className={inputClass}
-                required
-              >
-                <option value="Pending">Pending</option>
-                <option value="Confirmed">Confirmed</option>
-                <option value="Completed">Completed</option>
-                <option value="Cancelled">Cancelled</option>
-              </select>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="min-w-0">
+                <label htmlFor="appointment-duration" className={labelClass}>
+                  Duration <span className="text-red-500">*</span>
+                </label>
+                <select
+                  id="appointment-duration"
+                  value={duration}
+                  onChange={event => setDuration(Number(event.target.value))}
+                  className={inputClass}
+                  required
+                >
+                  {durationOptions.map(minutes => (
+                    <option key={minutes} value={minutes}>{minutes} minutes</option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label htmlFor="appointment-status" className={labelClass}>
+                  Status <span className="text-red-500">*</span>
+                </label>
+                <select
+                  id="appointment-status"
+                  value={status}
+                  onChange={(event) =>
+                    setStatus(event.target.value as AppointmentStatus)
+                  }
+                  className={inputClass}
+                  required
+                >
+                  <option value="Pending">Pending</option>
+                  <option value="Confirmed">Confirmed</option>
+                  <option value="Completed">Completed</option>
+                  <option value="Cancelled">Cancelled</option>
+                </select>
+              </div>
+            </div>
+
+            <div aria-live="polite" className="rounded-xl bg-violet-50 px-4 py-3 text-sm text-violet-900">
+              {range ? (
+                <div className="flex flex-wrap items-center justify-between gap-1">
+                  <span className="font-semibold">{range} IST</span>
+                  <span>{duration} min</span>
+                </div>
+              ) : "Select a start time to preview the end time."}
+              {status === "Cancelled" && (
+                <p className="mt-1 text-xs">Cancelled appointments leave this time available.</p>
+              )}
             </div>
           </fieldset>
         )}

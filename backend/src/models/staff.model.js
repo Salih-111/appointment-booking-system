@@ -21,7 +21,6 @@ const Staff = sequelize.define(
     email: {
       type: DataTypes.STRING,
       allowNull: false,
-      unique: true,
       validate: {
         notEmpty: true,
         isEmail: true,
@@ -40,13 +39,19 @@ const Staff = sequelize.define(
       allowNull: false,
       validate: {
         notEmpty: true,
-        len : [2, 50]
+        len: [2, 50],
       },
     },
   },
   {
     tableName: "staff",
-    timestamps : true
+    timestamps: true,
+    indexes: [
+      {
+        unique: true,
+        fields: ["userId", "email"],
+      },
+    ],
   },
 )
 export default Staff

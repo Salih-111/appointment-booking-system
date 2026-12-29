@@ -21,7 +21,6 @@ const Customer = sequelize.define(
     email: {
       type: DataTypes.STRING,
       allowNull: false,
-      unique: true,
       validate: {
         notEmpty: true,
         isEmail: true,
@@ -46,6 +45,12 @@ const Customer = sequelize.define(
   {
     tableName: "customers",
     timestamps: true,
+    indexes: [
+      {
+        unique: true,
+        fields: ["userId", "email"],
+      },
+    ],
   },
 )
 

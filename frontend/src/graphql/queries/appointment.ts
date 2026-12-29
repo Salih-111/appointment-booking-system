@@ -12,6 +12,7 @@ export const GET_APPOINTMENTS = gql`
       description
       date
       time
+      duration
       status
       customer {
         id
