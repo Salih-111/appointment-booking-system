@@ -28,14 +28,10 @@ const authMutations = {
     }
 
     // Validate password
-    if (Array.from(password).length < 15) {
-      throw new GraphQLError("Password must contain at least 15 characters", {
-        extensions: { code: "BAD_USER_INPUT" },
-      })
-    }
+    const passwordLength = Array.from(password).length
 
-    if (Buffer.byteLength(password, "utf8") > 72) {
-      throw new GraphQLError("Password cannot exceed 72 bytes", {
+    if (passwordLength < 8 || passwordLength > 15) {
+      throw new GraphQLError("Password must contain 8 to 15 characters.", {
         extensions: { code: "BAD_USER_INPUT" },
       })
     }
@@ -149,17 +145,17 @@ const authMutations = {
     }
   },
   logout: (parent, args, context) => {
-  const isProduction = process.env.NODE_ENV === "production"
+    const isProduction = process.env.NODE_ENV === "production"
 
-  context.res.clearCookie("booking_token", {
-    httpOnly: true,
-    secure: isProduction,
-    sameSite: isProduction ? "none" : "lax",
-    path: "/",
-  })
+    context.res.clearCookie("booking_token", {
+      httpOnly: true,
+      secure: isProduction,
+      sameSite: isProduction ? "none" : "lax",
+      path: "/",
+    })
 
-  return true
-},
+    return true
+  },
 }
 
 export default authMutations
