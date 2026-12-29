@@ -1,3 +1,4 @@
+import { saveBooking } from "../services/booking.js"
 import { Customer, Staff, Appointment } from "../models/index.js"
 import { Op } from "sequelize"
 import { GraphQLError } from "graphql"
@@ -73,13 +74,6 @@ function getAppointment(id, userId) {
     where: { id, userId },
     include: relations(userId),
   })
-}
-
-async function checkContacts(userId, customerId, staffId) {
-  const customer = await Customer.findOne({ where: { id: customerId, userId } })
-  if (!customer) throw missing("Customer")
-  const staff = await Staff.findOne({ where: { id: staffId, userId } })
-  if (!staff) throw missing("Staff member")
 }
 
 const order = [["date", "ASC"], ["time", "ASC"]]
@@ -160,25 +154,11 @@ const resolvers = {
     updateStaff: updateContact(Staff, "Staff member"),
     deleteStaff: removeOwned(Staff, "staff member"),
 
-    createAppointment: async (parent, args, context) => {
-      const userId = owner(context)
-      const input = args.input
-      await checkContacts(userId, input.customerId, input.staffId)
-      const record = await Appointment.create({ ...input, userId })
-      return getAppointment(record.id, userId)
-    },
+    createAppointment: (parent, args, context) =>
+      saveBooking(owner(context), args.input),
 
-    updateAppointment: async (parent, args, context) => {
-      const userId = owner(context)
-      const record = await getAppointment(args.id, userId)
-      if (!record) throw missing("Appointment")
-      const input = args.input
-      const customerId = input.customerId === undefined ? record.customerId : input.customerId
-      const staffId = input.staffId === undefined ? record.staffId : input.staffId
-      await checkContacts(userId, customerId, staffId)
-      await record.update(input)
-      return getAppointment(record.id, userId)
-    },
+    updateAppointment: (parent, args, context) =>
+      saveBooking(owner(context), args.input, args.id),
 
     deleteAppointment: removeOwned(Appointment, "appointment"),
   },

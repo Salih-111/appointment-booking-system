@@ -4,7 +4,8 @@ import { Op } from "sequelize"
 import test from "node:test"
 import assert from "node:assert/strict"
 import resolvers from "../src/graphql/resolver.js"
-import { Customer, Staff, Appointment } from "../src/models/index.js"
+import sequelize from "../src/config/database.js"
+import { User, Customer, Staff, Appointment } from "../src/models/index.js"
 
 const a = { user: { id: 1 } }
 const b = { user: { id: 2 } }
@@ -26,6 +27,13 @@ test("all private root operations reject anonymous callers", async () => {
 })
 
 test("two owners cannot read, edit, delete or link each other's records", async t => {
+  const transaction = {}
+  t.mock.method(sequelize, "transaction", async callback => callback(transaction))
+  t.mock.method(User, "findByPk", async (id, options) => {
+    assert.equal(options.transaction, transaction)
+    assert.equal(options.lock, true)
+    return { id }
+  })
   for (const Model of [Customer, Staff, Appointment]) {
     const rows = []
     function match(options) {
@@ -40,6 +48,7 @@ test("two owners cannot read, edit, delete or link each other's records", async 
       return rows.filter(row => Object.keys(where).every(key => {
         const filter = where[key]
         if (filter?.[Op.in]) return filter[Op.in].includes(row[key])
+        if (filter?.[Op.ne] !== undefined) return row[key] !== filter[Op.ne]
         return row[key] === filter
       }))
     }
@@ -66,7 +75,7 @@ test("two owners cannot read, edit, delete or link each other's records", async 
     const s = await m.createStaff(null, { input: { ...input, role: "Advisor" } }, account)
     const booking = await m.createAppointment(null, { input: {
       title: "Demo", customerId: c.id, staffId: s.id, status: "Pending",
-      date: "2099-01-01", time: "10:00:00",
+      date: "2099-01-01", time: "10:00:00", duration: 30,
     } }, account)
     assert.equal(booking.userId, account.user.id)
   }
