@@ -130,7 +130,7 @@ const authMutations = {
     context.res.cookie("booking_token", token, {
       httpOnly: true,
       secure: isProduction,
-      sameSite: isProduction ? "none" : "lax",
+      sameSite: "lax",
       maxAge: 24 * 60 * 60 * 1000,
       path: "/",
     })
@@ -150,7 +150,7 @@ const authMutations = {
     context.res.clearCookie("booking_token", {
       httpOnly: true,
       secure: isProduction,
-      sameSite: isProduction ? "none" : "lax",
+      sameSite: "lax",
       path: "/",
     })
 

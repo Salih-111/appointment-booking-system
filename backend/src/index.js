@@ -46,6 +46,10 @@ async function main() {
     )
     app.use(express.json({ limit: "100kb" }))
     app.use(cookieParser())
+    app.use("/graphql", (req, res, next) => {
+      res.set("Cache-Control", "private, no-store")
+      next()
+    })
 
     app.get("/", (req, res) => {
       res.status(200).json({
