@@ -8,6 +8,7 @@ export const CREATE_APPOINTMENT = gql`
       description
       date
       time
+      duration
       status
       customer {
         id
@@ -30,6 +31,7 @@ export const UPDATE_APPOINTMENT = gql`
       description
       date
       time
+      duration
       status
       customer {
         id

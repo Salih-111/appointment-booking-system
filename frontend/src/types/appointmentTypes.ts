@@ -8,6 +8,7 @@ export type Appointment = {
   description: string | null
   date: string
   time: string
+  duration: number
   status: AppointmentStatus
   customer: {
     id: string
@@ -35,6 +36,7 @@ export type CreateAppointmentInput = {
   description?: string | null
   date: string
   time: string
+  duration: number
   status: AppointmentStatus
   customerId: string
   staffId: string

@@ -13,7 +13,8 @@ import type {
   AppointmentStatus,
   UpdateAppointmentInput,
 } from "../types/appointmentTypes"
-import { formatDate, formatTime, getInitials } from "../utils/format"
+import { bookingRange } from "../utils/bookingTime"
+import { formatDate, getInitials } from "../utils/format"
 import AppointmentForm from "../components/appointments/AppointmentForm"
 import Modal from "../components/common/Modal"
 import StatusBadge from "../components/common/StatusBadge"
@@ -233,7 +234,7 @@ const Appointments = () => {
                   <th className="px-5 py-3 font-medium">Customer</th>
                   <th className="px-5 py-3 font-medium">Staff</th>
                   <th className="px-5 py-3 font-medium">Date</th>
-                  <th className="px-5 py-3 font-medium">Time</th>
+                  <th className="px-5 py-3 font-medium">Time (IST)</th>
                   <th className="px-5 py-3 font-medium">Status</th>
                   <th className="px-5 py-3 text-right font-medium">Actions</th>
                 </tr>
@@ -275,7 +276,10 @@ const Appointments = () => {
                     </td>
 
                     <td className="px-5 py-4 whitespace-nowrap text-slate-600">
-                      {formatTime(appointment.time)}
+                      <div className="font-medium text-slate-800">
+                        {bookingRange(appointment.time, appointment.duration)}
+                      </div>
+                      <div className="mt-1 text-xs text-slate-500">{appointment.duration} min</div>
                     </td>
 
                     <td className="px-5 py-4">
@@ -351,7 +355,7 @@ const Appointments = () => {
             </strong>{" "}
             for {confirmation.appointment.customer.name} on{" "}
             {formatDate(confirmation.appointment.date)} at{" "}
-            {formatTime(confirmation.appointment.time)}
+            {bookingRange(confirmation.appointment.time, confirmation.appointment.duration)} IST
             {isCancel
               ? " will stay in your list with the status Cancelled."
               : " will be permanently deleted. This can’t be undone."}
