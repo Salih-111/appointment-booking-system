@@ -36,6 +36,18 @@ const Appointment = sequelize.define(
         is: /^([01]\d|2[0-3]):[0-5]\d(:[0-5]\d)?$/,
       },
     },
+    duration: {
+      type: DataTypes.SMALLINT.UNSIGNED,
+      allowNull: false,
+      defaultValue: 30,
+      validate: {
+        isInt: true,
+        isIn: {
+          args: [[15, 30, 45, 60, 90, 120]],
+          msg: "Invalid appointment duration",
+        },
+      },
+    },
     status: {
       type: DataTypes.ENUM("Pending", "Confirmed", "Completed", "Cancelled"),
       allowNull: false,
